@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rolnik - Painel Administrativo</title>
+    <style>
+        :root {
+            --primary: #f39c12;
+            --dark: #1a1a1a;
+            --light: #f8f9fa;
+            --white: #ffffff;
+            --danger: #e74c3c;
+            --success: #2ecc71;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--light); color: #333; }
+
+        /* HEADER ADMIN */
+        header {
+            background: var(--dark);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+        .logo span { color: var(--primary); font-weight: bold; font-size: 1.5rem; }
+        .btn-site { color: white; text-decoration: none; border: 1px solid var(--primary); padding: 8px 15px; border-radius: 5px; font-size: 0.9rem; }
+
+        /* CONTAINER PRINCIPAL */
+        .admin-main { padding: 40px 5%; max-width: 1200px; margin: 0 auto; }
+        
+        .admin-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 30px; }
+
+        /* FORMULÁRIO DE ANÚNCIO */
+        .card-form {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            height: fit-content;
+        }
+        .card-form h2 { margin-bottom: 20px; font-size: 1.4rem; color: var(--dark); border-left: 4px solid var(--primary); padding-left: 10px; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 0.9rem; font-weight: 600; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 1rem;
+        }
+
+        .btn-publish {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .btn-publish:hover { background: #d35400; }
+
+        /* TABELA DE VIAGENS ANUNCIADAS */
+        .card-list {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .card-list h2 { margin-bottom: 20px; font-size: 1.4rem; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; padding: 12px; border-bottom: 2px solid #eee; color: #777; font-size: 0.85rem; text-transform: uppercase; }
+        td { padding: 15px 12px; border-bottom: 1px solid #eee; vertical-align: middle; }
+
+        .img-preview { width: 60px; height: 40px; object-fit: cover; border-radius: 4px; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+        .badge-destino { background: #e3f2fd; color: #1976d2; }
+        .badge-pacote { background: #fff3e0; color: #e65100; }
+
+        .btn-delete { color: var(--danger); background: none; border: none; cursor: pointer; font-weight: bold; }
+
+        /* RESPONSIVIDADE */
+        @media (max-width: 900px) {
+            .admin-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">ROLNIK <span>ADMIN</span></div>
+        <a href="javascript:history.back()" class="btn-site">Ver Site Publicado</a>
+    </header>
+
+    <div class="admin-main">
+        <div class="admin-grid">
+            
+            <aside class="card-form">
+                <h2>Anunciar Nova Viagem</h2>
+                <form id="viagemForm">
+                    <div class="form-group">
+                        <label>Título do Anúncio</label>
+                        <input type="text" id="titulo" placeholder="Ex: Natal em Gramado" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tipo de Viagem</label>
+                        <select id="tipo">
+                            <option value="Destino">Apenas Destino</option>
+                            <option value="Pacote">Pacote Completo</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Preço (Opcional)</label>
+                        <input type="text" id="preco" placeholder="Ex: 1.500,00">
+                    </div>
+
+                    <div class="form-group">
+                        <label>URL da Imagem</label>
+                        <input type="url" id="urlImagem" placeholder="Link da foto no Unsplash ou Google" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Breve Descrição</label>
+                        <textarea id="desc" rows="3" placeholder="O que está incluso?"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-publish">Publicar no Site</button>
+                </form>
+            </aside>
+
+            <section class="card-list">
+                <h2>Viagens Anunciadas</h2>
+                <table id="tabelaViagens">
+                    <thead>
+                        <tr>
+                            <th>Foto</th>
+                            <th>Título</th>
+                            <th>Tipo</th>
+                            <th>Preço</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpoTabela">
+                        </tbody>
+                </table>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('viagemForm');
+        const tabela = document.getElementById('corpoTabela');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const titulo = document.getElementById('titulo').value;
+            const tipo = document.getElementById('tipo').value;
+            const preco = document.getElementById('preco').value || '-';
+            const url = document.getElementById('urlImagem').value;
+            const badgeClass = tipo === 'Destino' ? 'badge-destino' : 'badge-pacote';
+
+            const novaLinha = document.createElement('tr');
+            novaLinha.innerHTML = `
+                <td><img src="${url}" class="img-preview" onerror="this.src='https://via.placeholder.com/60x40?text=Erro'"></td>
+                <td>${titulo}</td>
+                <td><span class="badge ${badgeClass}">${tipo}</span></td>
+                <td>${preco === '-' ? '-' : 'R$ ' + preco}</td>
+                <td><button class="btn-delete" onclick="this.parentElement.parentElement.remove()">Excluir</button></td>
+            `;
+
+            tabela.prepend(novaLinha);
+            form.reset();
+            alert('Viagem "' + titulo + '" anunciada com sucesso!');
+        });
+    </script>
+
+</body>
+</html>
